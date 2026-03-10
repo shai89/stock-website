@@ -33,12 +33,15 @@ import { siteConfig } from '@/config/site';
 
 // --- Plan Data ---
 
+const YEARLY_DISCOUNT = 0.15; // 15% discount
+
 const plans = [
   {
     id: 'basic',
     name: 'בסיסי',
     tagline: 'ההתחלה המושלמת',
     price: 120,
+    yearlyPrice: Math.round(120 * 12 * (1 - YEARLY_DISCOUNT)),
     period: '/חודש',
     icon: FaStar,
     color: 'blue',
@@ -61,6 +64,7 @@ const plans = [
     name: 'מורחב',
     tagline: 'הכלים שיתנו לך יתרון',
     price: 190,
+    yearlyPrice: Math.round(190 * 12 * (1 - YEARLY_DISCOUNT)),
     period: '/חודש',
     icon: FaRocket,
     color: 'indigo',
@@ -87,6 +91,7 @@ const plans = [
     name: 'מתקדם',
     tagline: 'החבילה המלאה',
     price: 180,
+    yearlyPrice: Math.round(180 * 12 * (1 - YEARLY_DISCOUNT)),
     period: '/חודש',
     icon: FaCrown,
     color: 'amber',
@@ -142,6 +147,8 @@ const stats = [
 // --- Page ---
 
 export default function CommunityPage() {
+  const [isYearly, setIsYearly] = useState(true);
+
   return (
     <>
       <Header />
@@ -266,9 +273,34 @@ export default function CommunityPage() {
             <h2 className="text-3xl md:text-4xl font-bold text-[var(--color-text-primary)] mb-3 font-[family-name:var(--font-rubik)]">
               בחרו את המסלול שלכם
             </h2>
-            <p className="text-base md:text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
+            <p className="text-base md:text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto mb-8">
               שלושה מסלולים שמתאימים לכל רמה - מתחילים, מתקדמים ומקצוענים
             </p>
+
+            {/* Billing Toggle */}
+            <div className="flex items-center justify-center gap-4">
+              <span className={`text-sm font-bold transition-colors ${!isYearly ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
+                חודשי
+              </span>
+              <button
+                onClick={() => setIsYearly(!isYearly)}
+                className={`relative w-16 h-8 rounded-full transition-all duration-300 ${isYearly ? 'bg-gradient-to-r from-emerald-500 to-green-500 shadow-lg shadow-emerald-500/30' : 'bg-gray-300'}`}
+              >
+                <div className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow-md transition-all duration-300 ${isYearly ? 'left-1' : 'left-9'}`} />
+              </button>
+              <span className={`text-sm font-bold transition-colors ${isYearly ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
+                שנתי
+              </span>
+              {isYearly && (
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="bg-gradient-to-r from-emerald-500 to-green-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-lg"
+                >
+                  חסכו 15%
+                </motion.span>
+              )}
+            </div>
           </motion.div>
 
           <motion.div
@@ -298,10 +330,34 @@ export default function CommunityPage() {
                   <p className="text-sm text-[var(--color-text-secondary)] mt-1 mb-6">{plan.tagline}</p>
 
                   {/* Price */}
-                  <div className="flex items-baseline gap-1 mb-8">
-                    <span className="text-5xl font-black text-[var(--color-text-primary)] font-[family-name:var(--font-rubik)]">{plan.price}</span>
-                    <span className="text-lg font-bold text-[var(--color-text-muted)]">&#8362;</span>
-                    <span className="text-sm text-[var(--color-text-muted)]">{plan.period}</span>
+                  <div className="mb-8">
+                    {isYearly ? (
+                      <>
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-5xl font-black text-[var(--color-text-primary)] font-[family-name:var(--font-rubik)]">
+                            {Math.round(plan.yearlyPrice / 12)}
+                          </span>
+                          <span className="text-lg font-bold text-[var(--color-text-muted)]">&#8362;</span>
+                          <span className="text-sm text-[var(--color-text-muted)]">/חודש</span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="text-sm text-[var(--color-text-muted)] line-through">{plan.price * 12}&#8362;</span>
+                          <span className="text-sm font-bold text-emerald-600">{plan.yearlyPrice}&#8362; לשנה</span>
+                          <span className="bg-emerald-100 text-emerald-700 text-xs font-black px-2 py-0.5 rounded-full">
+                            -{YEARLY_DISCOUNT * 100}%
+                          </span>
+                        </div>
+                        <p className="text-xs text-emerald-600 font-bold mt-1">
+                          חיסכון של {plan.price * 12 - plan.yearlyPrice}&#8362; בשנה!
+                        </p>
+                      </>
+                    ) : (
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-5xl font-black text-[var(--color-text-primary)] font-[family-name:var(--font-rubik)]">{plan.price}</span>
+                        <span className="text-lg font-bold text-[var(--color-text-muted)]">&#8362;</span>
+                        <span className="text-sm text-[var(--color-text-muted)]">/חודש</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* CTA */}
@@ -391,16 +447,30 @@ export default function CommunityPage() {
                 ))}
                 {/* Price Row */}
                 <tr className="border-t-2 border-white/10">
-                  <td className="p-5 text-sm font-bold text-white">מחיר חודשי</td>
-                  <td className="p-5 text-center">
-                    <span className="text-2xl font-black text-blue-400 font-[family-name:var(--font-rubik)]">120&#8362;</span>
+                  <td className="p-5 text-sm font-bold text-white">
+                    מחיר חודשי
+                    {isYearly && <span className="block text-xs text-emerald-400 font-bold mt-1">בחיוב שנתי (15% הנחה)</span>}
                   </td>
-                  <td className="p-5 text-center">
-                    <span className="text-2xl font-black text-amber-400 font-[family-name:var(--font-rubik)]">180&#8362;</span>
-                  </td>
-                  <td className="p-5 text-center">
-                    <span className="text-2xl font-black text-indigo-400 font-[family-name:var(--font-rubik)]">190&#8362;</span>
-                  </td>
+                  {[
+                    { price: 120, yearlyPrice: plans[0].yearlyPrice, color: 'text-blue-400' },
+                    { price: 180, yearlyPrice: plans[2].yearlyPrice, color: 'text-amber-400' },
+                    { price: 190, yearlyPrice: plans[1].yearlyPrice, color: 'text-indigo-400' },
+                  ].map((col, i) => (
+                    <td key={i} className="p-5 text-center">
+                      {isYearly ? (
+                        <>
+                          <span className="text-sm text-white/40 line-through block">{col.price}&#8362;</span>
+                          <span className={`text-2xl font-black ${col.color} font-[family-name:var(--font-rubik)]`}>
+                            {Math.round(col.yearlyPrice / 12)}&#8362;
+                          </span>
+                        </>
+                      ) : (
+                        <span className={`text-2xl font-black ${col.color} font-[family-name:var(--font-rubik)]`}>
+                          {col.price}&#8362;
+                        </span>
+                      )}
+                    </td>
+                  ))}
                 </tr>
               </tbody>
             </table>
@@ -443,7 +513,15 @@ export default function CommunityPage() {
                   className="w-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold py-3 px-6 rounded-xl transition-all text-sm mb-6"
                 >
                   <div>הצטרפו למתקדם</div>
-                  <div className="text-lg font-black font-[family-name:var(--font-rubik)] mt-1">&#8362;180</div>
+                  {isYearly ? (
+                    <>
+                      <div className="text-xs text-white/40 line-through mt-1">&#8362;180/חודש</div>
+                      <div className="text-lg font-black font-[family-name:var(--font-rubik)]">&#8362;{Math.round(plans[2].yearlyPrice / 12)}/חודש</div>
+                      <div className="text-xs text-emerald-400 font-bold">&#8362;{plans[2].yearlyPrice} לשנה | חיסכון &#8362;{180 * 12 - plans[2].yearlyPrice}</div>
+                    </>
+                  ) : (
+                    <div className="text-lg font-black font-[family-name:var(--font-rubik)] mt-1">&#8362;180/חודש</div>
+                  )}
                 </button>
                 <div className="space-y-3 border-t border-white/10 pt-6">
                   {[
@@ -479,7 +557,15 @@ export default function CommunityPage() {
                   className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-xl transition-all text-sm shadow-lg shadow-purple-500/25 mb-6"
                 >
                   <div>הצטרפו למורחב</div>
-                  <div className="text-lg font-black font-[family-name:var(--font-rubik)] mt-1">&#8362;190</div>
+                  {isYearly ? (
+                    <>
+                      <div className="text-xs text-white/40 line-through mt-1">&#8362;190/חודש</div>
+                      <div className="text-lg font-black font-[family-name:var(--font-rubik)]">&#8362;{Math.round(plans[1].yearlyPrice / 12)}/חודש</div>
+                      <div className="text-xs text-emerald-300 font-bold">&#8362;{plans[1].yearlyPrice} לשנה | חיסכון &#8362;{190 * 12 - plans[1].yearlyPrice}</div>
+                    </>
+                  ) : (
+                    <div className="text-lg font-black font-[family-name:var(--font-rubik)] mt-1">&#8362;190/חודש</div>
+                  )}
                 </button>
                 <div className="space-y-3 border-t border-white/10 pt-6">
                   {[
@@ -518,7 +604,15 @@ export default function CommunityPage() {
                   className="w-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold py-3 px-6 rounded-xl transition-all text-sm mb-6"
                 >
                   <div>הצטרפו לבסיסי</div>
-                  <div className="text-lg font-black font-[family-name:var(--font-rubik)] mt-1">&#8362;120</div>
+                  {isYearly ? (
+                    <>
+                      <div className="text-xs text-white/40 line-through mt-1">&#8362;120/חודש</div>
+                      <div className="text-lg font-black font-[family-name:var(--font-rubik)]">&#8362;{Math.round(plans[0].yearlyPrice / 12)}/חודש</div>
+                      <div className="text-xs text-emerald-400 font-bold">&#8362;{plans[0].yearlyPrice} לשנה | חיסכון &#8362;{120 * 12 - plans[0].yearlyPrice}</div>
+                    </>
+                  ) : (
+                    <div className="text-lg font-black font-[family-name:var(--font-rubik)] mt-1">&#8362;120/חודש</div>
+                  )}
                 </button>
                 <div className="space-y-3 border-t border-white/10 pt-6">
                   {[
